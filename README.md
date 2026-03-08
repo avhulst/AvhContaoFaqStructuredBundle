@@ -1,8 +1,8 @@
 ## ContaoFaqStructuredBundle
 
 **Paketname:** `avh/contao-faq-structured-bundle`
+
 **Kurzbeschreibung:** Custom Contao Content Element fuer SEO/AEO-optimierte FAQ-Sektionen mit automatischer Schema.org FAQPage JSON-LD-Ausgabe und drei Template-Varianten (Handorgel, Bootstrap 5, Tailwind CSS).
-**Zielgruppe:** Entwickler, Projektmanager
 
 ---
 
