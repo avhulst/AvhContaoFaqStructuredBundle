@@ -6,14 +6,14 @@
             {% for item in faq_items %}
                 {% set item_id = 'faqItem' ~ accordion_id ~ '_' ~ loop.index %}
                 <div class="accordion-item">
-                    <h2 class="accordion-header">
+                    <h3 class="accordion-header">
                         <button class="accordion-button{{ not loop.first ? ' collapsed' }}" type="button"
                             data-bs-toggle="collapse" data-bs-target="#{{ item_id }}"
                             aria-expanded="{{ loop.first ? 'true' : 'false' }}"
                             aria-controls="{{ item_id }}">
                             {{ item.faqQuestion }}
                         </button>
-                    </h2>
+                    </h3>
                     <div id="{{ item_id }}" class="accordion-collapse collapse{{ loop.first ? ' show' }}"
                         data-bs-parent="#faqAccordion{{ accordion_id }}">
                         <div class="accordion-body">

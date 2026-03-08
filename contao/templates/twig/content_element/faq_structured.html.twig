@@ -4,11 +4,11 @@
 {% block content %}
     {% if faq_items is not empty %}
         {% for item in faq_items %}
-            <h2 class="handorgel__header">
+            <h3 class="handorgel__header">
                 <button class="handorgel__header__button" type="button">
                     {{ item.faqQuestion }}
                 </button>
-            </h2>
+            </h3>
             <div class="handorgel__content"{{ loop.first ? ' data-open' }}>
                 <div class="handorgel__content__inner">
                     {{ item.faqAnswer|sanitize_html('contao')|csp_inline_styles|encode_email|insert_tag_raw }}
@@ -42,66 +42,5 @@
         {% with {file: asset('css/handorgel.min.css', 'contao-components/handorgel')} %}
             {{ block('stylesheet_component') }}
         {% endwith %}
-    {% endadd %}
-    {% add 'handorgel_custom_css' to stylesheets %}
-        <style{{ attrs().setIfExists('nonce', csp_nonce('style-src')) }}>
-            .content-faq-structured {
-                border: 1px solid #e5e7eb;
-                border-radius: 0.5rem;
-                overflow: hidden;
-            }
-            .content-faq-structured .handorgel__header {
-                margin: 0;
-                font-size: 1rem;
-                border-bottom: 1px solid #e5e7eb;
-            }
-            .content-faq-structured .handorgel__header:last-of-type {
-                border-bottom: none;
-            }
-            .content-faq-structured .handorgel__header--open {
-                border-bottom: none;
-            }
-            .content-faq-structured .handorgel__header__button {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                width: 100%;
-                padding: 1rem 1.25rem;
-                background: none;
-                border: none;
-                font: inherit;
-                font-weight: 600;
-                color: #1f2937;
-                cursor: pointer;
-                text-align: left;
-                transition: background-color 0.15s ease;
-            }
-            .content-faq-structured .handorgel__header__button:hover {
-                background-color: #f9fafb;
-            }
-            .content-faq-structured .handorgel__header__button::after {
-                content: '';
-                flex-shrink: 0;
-                width: 0.75rem;
-                height: 0.75rem;
-                margin-left: 1rem;
-                border-right: 2px solid #6b7280;
-                border-bottom: 2px solid #6b7280;
-                transform: rotate(45deg);
-                transition: transform 0.2s ease;
-            }
-            .content-faq-structured .handorgel__header--open .handorgel__header__button::after {
-                transform: rotate(-135deg);
-            }
-            .content-faq-structured .handorgel__content__inner {
-                padding: 0 1.25rem 1rem;
-                color: #4b5563;
-                line-height: 1.6;
-                border-bottom: 1px solid #e5e7eb;
-            }
-            .content-faq-structured .handorgel__content:last-of-type .handorgel__content__inner {
-                border-bottom: none;
-            }
-        </style>
     {% endadd %}
 {% endblock %}
