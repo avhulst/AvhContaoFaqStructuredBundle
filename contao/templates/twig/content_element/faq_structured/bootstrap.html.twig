@@ -1,0 +1,33 @@
+{% extends '@Contao/content_element/_base.html.twig' %}
+
+{% block content %}
+    {% if faq_items is not empty %}
+        <div class="accordion" id="faqAccordion{{ accordion_id }}">
+            {% for item in faq_items %}
+                {% set item_id = 'faqItem' ~ accordion_id ~ '_' ~ loop.index %}
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button{{ not loop.first ? ' collapsed' }}" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#{{ item_id }}"
+                            aria-expanded="{{ loop.first ? 'true' : 'false' }}"
+                            aria-controls="{{ item_id }}">
+                            {{ item.faqQuestion }}
+                        </button>
+                    </h2>
+                    <div id="{{ item_id }}" class="accordion-collapse collapse{{ loop.first ? ' show' }}"
+                        data-bs-parent="#faqAccordion{{ accordion_id }}">
+                        <div class="accordion-body">
+                            {{ item.faqAnswer|sanitize_html('contao')|csp_inline_styles|encode_email|insert_tag_raw }}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block metadata %}
+    {% if schema_org_data.mainEntity is not empty %}
+        {% do add_schema_org(schema_org_data) %}
+    {% endif %}
+{% endblock %}

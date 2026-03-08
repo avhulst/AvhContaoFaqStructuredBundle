@@ -1,0 +1,25 @@
+{
+    "name": "avh/contao-faq-structured-bundle",
+    "description": "SEO/AEO-optimized FAQ content element with Schema.org FAQPage JSON-LD and three template variants (Handorgel, Bootstrap 5, Tailwind CSS)",
+    "type": "contao-bundle",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Andreas van Hulst",
+            "homepage": "https://www.vanhulst.de"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "contao/core-bundle": "^5.7",
+        "mvo/contao-group-widget": "^1.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "Avh\\Contao\\FaqStructuredBundle\\": "src/"
+        }
+    },
+    "extra": {
+        "contao-manager-plugin": "Avh\\Contao\\FaqStructuredBundle\\ContaoManager\\Plugin"
+    }
+}

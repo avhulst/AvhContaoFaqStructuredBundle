@@ -1,0 +1,29 @@
+{% extends '@Contao/content_element/_base.html.twig' %}
+
+{% block content %}
+    {% if faq_items is not empty %}
+        <div class="divide-y divide-gray-200 border border-gray-200 rounded-lg">
+            {% for item in faq_items %}
+                <details class="group"{{ loop.first ? ' open' }}>
+                    <summary class="flex cursor-pointer items-center justify-between gap-4 p-4 font-medium transition hover:bg-gray-50 [&::-webkit-details-marker]:hidden">
+                        <span>{{ item.faqQuestion }}</span>
+                        <span class="shrink-0 transition-transform duration-300 group-open:rotate-180">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd"/>
+                            </svg>
+                        </span>
+                    </summary>
+                    <div class="p-4 pt-0 text-gray-700">
+                        {{ item.faqAnswer|sanitize_html('contao')|csp_inline_styles|encode_email|insert_tag_raw }}
+                    </div>
+                </details>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}
+
+{% block metadata %}
+    {% if schema_org_data.mainEntity is not empty %}
+        {% do add_schema_org(schema_org_data) %}
+    {% endif %}
+{% endblock %}
