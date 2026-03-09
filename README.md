@@ -1,136 +1,144 @@
 ## ContaoFaqStructuredBundle
 
-**Paketname:** `avh/contao-faq-structured-bundle`
+**Package name:** `avh/contao-faq-structured-bundle`
 
-**Kurzbeschreibung:** Custom Contao Content Element fuer SEO/AEO-optimierte FAQ-Sektionen mit automatischer Schema.org FAQPage JSON-LD-Ausgabe und drei Template-Varianten (Handorgel, Bootstrap 5, Tailwind CSS).
-
----
-
-### Zielgruppen
-
-- **Entwickler:** Technische Integration des Bundles in Contao 5.7, Template-Anpassungen, Erweiterung der FAQ-Logik.
-- **Projektmanager:** Verstaendnis der SEO-Vorteile (Rich Results in Google), Funktionsueberblick fuer Kundenberatung und Projektplanung.
+**Short description:** Custom Contao content element for SEO/AEO-optimized FAQ sections with automatic Schema.org FAQPage JSON-LD output and three template variants (Handorgel, Bootstrap 5, Tailwind CSS).
 
 ---
 
-### Kernfunktionen
+### Target Audiences
 
-1. **FAQ Content Element** — Neuer Inhaltstyp `faq_structured` in der Kategorie *Texte*. Beliebig viele Frage-Antwort-Paare pro Element.
-2. **Schema.org FAQPage JSON-LD** — Automatische Generierung von strukturierten Daten im FAQPage-Format. Wird im `<head>` der Seite ausgegeben.
-3. **Drei Template-Varianten** — Handorgel (Standard), Bootstrap 5 Accordion, Tailwind CSS mit `<details>`-Element.
-4. **Rich-Text-Antworten** — Antworten werden ueber TinyMCE gepflegt und unterstuetzen HTML-Formatierungen (Links, Listen, Fettdruck etc.).
+- **Developers:** Technical integration of the bundle into Contao 5.7, template customization, extending FAQ logic.
+- **Project Managers:** Understanding SEO benefits (Rich Results in Google), feature overview for client consulting and project planning.
 
 ---
 
-### Technische Architektur
+### Core Features
 
-#### Verzeichnisstruktur
+1. **FAQ Content Element** — New content type `faq_structured` in the *Texts* category. Unlimited question-answer pairs per element.
+2. **Schema.org FAQPage JSON-LD** — Automatic generation of structured data in FAQPage format. Output in the `<head>` of the page.
+3. **Three Template Variants** — Handorgel (default), Bootstrap 5 Accordion, Tailwind CSS with `<details>` element.
+4. **Rich-Text Answers** — Answers are edited via TinyMCE and support HTML formatting (links, lists, bold text, etc.).
+
+---
+
+### Technical Architecture
+
+#### Directory Structure
 
 ```
 custom/bundles/ContaoFaqStructuredBundle/
-├── composer.json                          # Paketdefinition, Abhaengigkeiten
+├── .editorconfig                                  # Code style configuration
+├── .gitignore                                     # Git ignore rules
+├── .gitlab-ci.yml                                 # CI/CD pipeline
+├── CHANGELOG.md                                   # Changelog
+├── LICENSE                                        # MIT license
+├── README.md                                      # Documentation (English)
+├── README_DE.md                                   # Documentation (German)
+├── cliff.toml                                     # git-cliff changelog configuration
+├── composer.json                                  # Package definition, dependencies
 ├── config/
-│   └── services.php                       # Service-Autowiring
+│   └── services.php                               # Service autowiring
 ├── contao/
 │   ├── dca/
-│   │   └── tl_content.php                 # Backend-Felddefinitionen (Palette, Felder)
+│   │   └── tl_content.php                         # Backend field definitions (palette, fields)
 │   ├── languages/
-│   │   ├── de/default.php                 # Deutsche Labels
-│   │   └── en/default.php                 # Englische Labels
+│   │   ├── de/default.php                         # German labels
+│   │   └── en/default.php                         # English labels
 │   └── templates/twig/
-│       ├── .twig-root                     # Namespace-Root-Marker
+│       ├── .twig-root                             # Namespace root marker
 │       └── content_element/
-│           ├── faq_structured.html.twig           # Standard-Template (Handorgel)
+│           ├── faq_structured.html.twig           # Default template (Handorgel)
 │           └── faq_structured/
 │               ├── bootstrap.html.twig            # Bootstrap 5 Accordion
 │               └── tailwind.html.twig             # Tailwind CSS Details
 └── src/
-    ├── ContaoFaqStructuredBundle.php       # AbstractBundle (laedt services.php)
+    ├── ContaoFaqStructuredBundle.php               # AbstractBundle (loads services.php)
     ├── ContaoManager/
-    │   └── Plugin.php                     # Bundle-Registrierung via BundlePluginInterface
+    │   └── Plugin.php                              # Bundle registration via BundlePluginInterface
     └── Controller/
         └── ContentElement/
-            └── FaqStructuredController.php # Content-Element-Logik
+            └── FaqStructuredController.php         # Content element logic
 ```
 
 #### Request Flow
 
-1. Contao rendert das Content Element `faq_structured`
-2. `FaqStructuredController::getResponse()` wird aufgerufen
-3. FAQ-Eintraege werden aus dem serialisierten Feld `faqItems` deserialisiert und gefiltert
-4. Schema.org FAQPage JSON-LD wird als Array aufgebaut
-5. Template erhaelt: `faq_items`, `schema_org_data`, `accordion_id`
-6. JSON-LD wird ueber `{% do add_schema_org(schema_org_data) %}` in den `<head>` injiziert
+1. Contao renders the content element `faq_structured`
+2. `FaqStructuredController::getResponse()` is called
+3. FAQ entries are deserialized from the serialized `faqItems` field and filtered
+4. Schema.org FAQPage JSON-LD is built as an array
+5. Template receives: `faq_items`, `schema_org_data`, `accordion_id`
+6. JSON-LD is injected into the `<head>` via `{% do add_schema_org(schema_org_data) %}`
 
-#### Abhaengigkeiten
+#### Dependencies
 
-| Paket | Version | Zweck |
+| Package | Version | Purpose |
 |---|---|---|
-| `php` | ^8.3 | Mindest-PHP-Version |
-| `contao/core-bundle` | ^5.7 | Contao-Framework |
-| `mvo/contao-group-widget` | ^1.6 | Wiederholbare Feldgruppen im Backend (inputType `group`) |
+| `php` | ^8.3 | Minimum PHP version |
+| `contao/core-bundle` | ^5.7 | Contao framework |
+| `mvo/contao-group-widget` | ^1.6 | Repeatable field groups in the backend (inputType `group`) |
 
 ---
 
 ### Setup / Installation
 
-**Voraussetzungen:**
+**Requirements:**
 
 - Contao Managed Edition 5.7
 - PHP 8.3+
-- `mvo/contao-group-widget` ^1.6 (wird automatisch als Abhaengigkeit installiert)
+- `mvo/contao-group-widget` ^1.6 (automatically installed as a dependency)
 
 **Installation:**
 
-Das Bundle liegt als lokales Paket unter `custom/bundles/ContaoFaqStructuredBundle/`. Es wird ueber die `repositories`-Konfiguration in der Projekt-`composer.json` eingebunden.
+The bundle is located as a local package under `custom/bundles/ContaoFaqStructuredBundle/`. It is included via the `repositories` configuration in the project's `composer.json`.
 
 ```bash
 ddev composer install
 ```
 
-*Nach Aenderungen an `Plugin.php` muss `ddev composer install` erneut ausgefuehrt werden — ein `cache:clear` reicht nicht aus.*
+*After changes to `Plugin.php`, `ddev composer install` must be run again — a `cache:clear` is not sufficient.*
 
 ---
 
-### Konfiguration & Verwendung
+### Configuration & Usage
 
-#### Backend-Bedienung
+#### Backend Operation
 
-1. **Inhaltselement erstellen:** Im Artikelbereich ein neues Inhaltselement vom Typ **FAQ (Strukturierte Daten)** anlegen (Kategorie: *Texte*).
-2. **Fragen und Antworten pflegen:** Im Abschnitt *FAQ-Eintraege* beliebig viele Frage-Antwort-Paare hinzufuegen. Antworten unterstuetzen Rich-Text (TinyMCE).
-3. **Template waehlen:** Ueber das Feld *Individuelles Template* (`customTpl`) eine der drei Varianten auswaehlen. Ohne Auswahl wird das Handorgel-Template verwendet.
+1. **Create content element:** In the article section, create a new content element of type **FAQ (Structured Data)** (category: *Texts*).
+2. **Manage questions and answers:** In the *FAQ Entries* section, add any number of question-answer pairs. Answers support rich text (TinyMCE).
+3. **Select template:** Use the *Custom Template* field (`customTpl`) to choose one of the three variants. Without selection, the Handorgel template is used.
 
-#### Verfuegbare Backend-Felder
+#### Available Backend Fields
 
-| Feld | Typ | Beschreibung |
+| Field | Type | Description |
 |---|---|---|
-| `faqItems` | Group-Widget | Wiederholbare Frage-Antwort-Paare |
-| `faqQuestion` | Text | Fragetext (max. 512 Zeichen, Pflichtfeld) |
-| `faqAnswer` | Textarea (RTE) | Antworttext mit TinyMCE-Editor (Pflichtfeld) |
+| `faqItems` | Group widget | Repeatable question-answer pairs |
+| `faqQuestion` | Text | Question text (max. 512 characters, required) |
+| `faqAnswer` | Textarea (RTE) | Answer text with TinyMCE editor (required) |
 
 ---
 
-### Template-Varianten
+### Template Variants
 
-| Variante | Datei | CSS/JS-Abhaengigkeit | Verhalten |
+| Variant | File | CSS/JS Dependency | Behavior |
 |---|---|---|---|
-| **Handorgel** (Standard) | `faq_structured.html.twig` | `contao-components/handorgel` (CSS + JS, wird automatisch eingebunden) | Erstes Element offen, nur ein Element gleichzeitig (`multiSelectable: false`) |
-| **Bootstrap 5** | `faq_structured/bootstrap.html.twig` | Bootstrap 5 muss im Projekt vorhanden sein | Accordion mit `data-bs-toggle="collapse"`, erstes Element offen |
-| **Tailwind CSS** | `faq_structured/tailwind.html.twig` | Tailwind CSS muss im Projekt vorhanden sein | Natives `<details>`/`<summary>`-Element, kein JavaScript, erstes Element offen |
+| **Handorgel** (default) | `faq_structured.html.twig` | `contao-components/handorgel` (CSS + JS, automatically included) | First item open, only one item at a time (`multiSelectable: false`) |
+| **Bootstrap 5** | `faq_structured/bootstrap.html.twig` | Bootstrap 5 must be available in the project | Accordion with `data-bs-toggle="collapse"`, first item open |
+| **Tailwind CSS** | `faq_structured/tailwind.html.twig` | Tailwind CSS must be available in the project | Native `<details>`/`<summary>` element, no JavaScript, first item open |
 
-#### Empfehlung zur Template-Wahl
+#### Template Selection Guide
 
-- **Handorgel:** Eigenstaendige Loesung ohne Framework-Abhaengigkeit. Geeignet fuer Projekte ohne CSS-Framework.
-- **Bootstrap 5:** Wenn das Projekt bereits Bootstrap 5 nutzt. Nahtlose Integration in bestehendes Accordion-Styling.
-- **Tailwind CSS:** Minimaler Footprint, kein JavaScript. Nutzt natives Browser-Verhalten (`<details>`). Ideal fuer Tailwind-Projekte.
+- **Handorgel:** Standalone solution without framework dependency. Suitable for projects without a CSS framework.
+- **Bootstrap 5:** When the project already uses Bootstrap 5. Seamless integration with existing accordion styling.
+- **Tailwind CSS:** Minimal footprint, no JavaScript. Uses native browser behavior (`<details>`). Ideal for Tailwind projects.
 
 ---
 
 ### Schema.org / SEO
 
-Das Bundle generiert automatisch **FAQPage JSON-LD** fuer jedes FAQ-Element. Die Struktur wird im `metadata`-Block des Templates ueber Contaos `add_schema_org()`-Funktion in den `<head>` eingefuegt.
+The bundle automatically generates **FAQPage JSON-LD** for each FAQ element. The structure is inserted into the `<head>` via Contao's `add_schema_org()` function in the template's `metadata` block.
 
-#### Beispiel-Ausgabe
+#### Example Output
 
 ```json
 {
@@ -139,34 +147,33 @@ Das Bundle generiert automatisch **FAQPage JSON-LD** fuer jedes FAQ-Element. Die
     "mainEntity": [
         {
             "@type": "Question",
-            "name": "Was ist Contao?",
+            "name": "What is Contao?",
             "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "Contao ist ein Open-Source Content Management System."
+                "text": "Contao is an open-source content management system."
             }
         }
     ]
 }
 ```
 
-#### Erlaubte HTML-Tags in Antworten (JSON-LD)
+#### Allowed HTML Tags in Answers (JSON-LD)
 
-Im JSON-LD werden Antworten mit `strip_tags()` bereinigt. Folgende Tags bleiben erhalten:
+In the JSON-LD output, answers are sanitized with `strip_tags()`. The following tags are preserved:
 
 `<a>`, `<b>`, `<strong>`, `<i>`, `<em>`, `<br>`, `<p>`, `<ul>`, `<ol>`, `<li>`
 
 #### Google Rich Results
 
-- FAQPage-Markup ermoeglicht **FAQ Rich Results** in der Google-Suche (aufklappbare Fragen direkt im Suchergebnis).
-- Validierung ueber das [Google Rich Results Test Tool](https://search.google.com/test/rich-results).
+- FAQPage markup enables **FAQ Rich Results** in Google Search (expandable questions directly in the search result).
+- Validation via the [Google Rich Results Test Tool](https://search.google.com/test/rich-results).
 
 ---
 
-### Wichtige Hinweise
+### Important Notes
 
-- **Abhaengigkeit `mvo/contao-group-widget`:** Das Bundle nutzt den `inputType` `group` fuer wiederholbare Feldgruppen. Ohne dieses Paket funktioniert das Backend-Formular nicht.
-- **Cache:** Nach Aenderungen an FAQ-Inhalten muss der Seitencache erneuert werden, damit die aktualisierten JSON-LD-Daten ausgeliefert werden.
-- **Leere Eintraege:** Frage-Antwort-Paare ohne Frage oder Antwort werden automatisch herausgefiltert und erscheinen weder im Frontend noch im JSON-LD.
-- **`.twig-root`-Datei:** Die Datei `contao/templates/twig/.twig-root` ist zwingend erforderlich, damit Contao die Template-Varianten korrekt erkennt.
-- **Erweiterbarkeit:** Eigene Template-Varianten koennen als Unterordner-Templates unter `contao/templates/twig/content_element/faq_structured/` hinzugefuegt werden. Alternativ koennen die Templates im Projekt unter `templates/` ueberschrieben werden.
-
+- **Dependency `mvo/contao-group-widget`:** The bundle uses the `inputType` `group` for repeatable field groups. Without this package, the backend form will not work.
+- **Cache:** After changes to FAQ content, the page cache must be refreshed for the updated JSON-LD data to be served.
+- **Empty entries:** Question-answer pairs without a question or answer are automatically filtered out and appear neither in the frontend nor in the JSON-LD.
+- **`.twig-root` file:** The file `contao/templates/twig/.twig-root` is mandatory for Contao to correctly recognize the template variants.
+- **Extensibility:** Custom template variants can be added as subfolder templates under `contao/templates/twig/content_element/faq_structured/`. Alternatively, templates can be overridden in the project under `templates/`.
