@@ -7,6 +7,7 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 $GLOBALS['TL_DCA']['tl_content']['palettes']['faq_structured'] = '{type_legend},type,headline;{faq_legend},faqItems;{template_legend:hide},customTpl;{protected_legend:hide},protected;{expert_legend:hide},cssID;{invisible_legend:hide},invisible,start,stop';
 
 $GLOBALS['TL_DCA']['tl_content']['fields']['faqItems'] = [
+    'exclude' => true,
     'inputType' => 'group',
     'palette' => ['faqQuestion', 'faqAnswer'],
     'fields' => [

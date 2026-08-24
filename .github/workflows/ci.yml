@@ -1,0 +1,49 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+permissions:
+    contents: read
+
+jobs:
+    qa:
+        name: Quality gate (PHP 8.3)
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.3'
+                  coverage: none
+
+            - uses: ramsey/composer-install@v3
+
+            # Non-mutating forms: the build has to fail instead of silently rewriting files.
+            - run: vendor/bin/rector --dry-run --no-progress-bar
+            - run: vendor/bin/ecs check --no-progress-bar
+            - run: vendor/bin/phpstan analyze --no-progress
+            - run: vendor/bin/composer-dependency-analyser --config=depcheck.php
+            - run: vendor/bin/phpunit
+
+    tests:
+        name: Tests (PHP ${{ matrix.php }})
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                php: ['8.4']
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: ${{ matrix.php }}
+                  coverage: none
+
+            - uses: ramsey/composer-install@v3
+
+            - run: vendor/bin/phpunit
