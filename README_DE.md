@@ -2,14 +2,14 @@
 
 **Paketname:** `avh/contao-faq-structured-bundle`
 
-**Kurzbeschreibung:** Custom Contao Content Element für SEO/AEO-optimierte FAQ-Sektionen mit automatischer Schema.org FAQPage JSON-LD-Ausgabe und drei Template-Varianten (Handorgel, Bootstrap 5, Tailwind CSS).
+**Kurzbeschreibung:** Contao Content Element für FAQ-Sektionen mit automatischer Schema.org-FAQPage-JSON-LD-Ausgabe und drei Template-Varianten (Handorgel, Bootstrap 5, Tailwind CSS). Die strukturierten Daten sind für Suchmaschinen, KI-Antwortsysteme und eigene Auswertungen maschinenlesbar. Eine eigene Darstellungsform in der Google-Suche erzeugen sie nicht mehr — siehe [Strukturierte Daten und Suchergebnisse](#strukturierte-daten-und-suchergebnisse).
 
 ---
 
 ### Zielgruppen
 
 - **Entwickler:** Technische Integration des Bundles in Contao 5.7, Template-Anpassungen, Erweiterung der FAQ-Logik.
-- **Projektmanager:** Verständnis der SEO-Vorteile (Rich Results in Google), Funktionsüberblick für Kundenberatung und Projektplanung.
+- **Projektmanager:** Funktionsüberblick für Kundenberatung und Projektplanung sowie eine realistische Einordnung dessen, was FAQ-Strukturdaten heute leisten und was nicht.
 
 ---
 
@@ -27,16 +27,22 @@
 #### Verzeichnisstruktur
 
 ```
-custom/bundles/ContaoFaqStructuredBundle/
+packages/AvhContaoFaqStructuredBundle/
 ├── .editorconfig                                  # Code-Style-Konfiguration
+├── .github/workflows/ci.yml                       # GitHub-Actions-Quality-Gate
 ├── .gitignore                                     # Git-Ignore-Regeln
-├── .gitlab-ci.yml                                 # CI/CD-Pipeline
-├── CHANGELOG.md                                   # Änderungsprotokoll
+├── .gitlab-ci.yml                                 # Publishing-Job für die GitLab-Composer-Registry
+├── CHANGELOG.md                                   # Changelog
 ├── LICENSE                                        # MIT-Lizenz
 ├── README.md                                      # Dokumentation (Englisch)
 ├── README_DE.md                                   # Dokumentation (Deutsch)
-├── cliff.toml                                     # git-cliff Changelog-Konfiguration
+├── cliff.toml                                     # git-cliff-Changelog-Konfiguration
 ├── composer.json                                  # Paketdefinition, Abhängigkeiten
+├── depcheck.php                                   # composer-dependency-analyser-Konfiguration
+├── ecs.php                                        # Easy-Coding-Standard-Konfiguration
+├── phpstan.neon                                   # PHPStan-Konfiguration (Level 6)
+├── phpunit.xml.dist                               # PHPUnit-Konfiguration
+├── rector.php                                     # Rector-Konfiguration
 ├── config/
 │   └── services.php                               # Service-Autowiring
 ├── contao/
@@ -52,21 +58,26 @@ custom/bundles/ContaoFaqStructuredBundle/
 │           └── faq_structured/
 │               ├── bootstrap.html.twig            # Bootstrap 5 Accordion
 │               └── tailwind.html.twig             # Tailwind CSS Details
-└── src/
-    ├── ContaoFaqStructuredBundle.php               # AbstractBundle (lädt services.php)
-    ├── ContaoManager/
-    │   └── Plugin.php                              # Bundle-Registrierung via BundlePluginInterface
-    └── Controller/
-        └── ContentElement/
-            └── FaqStructuredController.php         # Content-Element-Logik
+├── src/
+│   ├── ContaoFaqStructuredBundle.php              # AbstractBundle (lädt services.php)
+│   ├── ContaoManager/
+│   │   └── Plugin.php                             # Bundle-Registrierung via BundlePluginInterface
+│   └── Controller/
+│       └── ContentElement/
+│           └── FaqStructuredController.php        # Content-Element-Logik
+└── tests/
+    ├── Controller/ContentElement/
+    │   └── FaqStructuredControllerTest.php        # Unit-Test des Controllers
+    └── JsonLd/
+        └── FaqPageGraphTest.php                   # Regressionstest: ein Graph-Knoten je Element
 ```
 
 #### Request Flow
 
 1. Contao rendert das Content Element `faq_structured`
 2. `FaqStructuredController::getResponse()` wird aufgerufen
-3. FAQ-Einträge werden aus dem serialisierten Feld `faqItems` deserialisiert und gefiltert
-4. Schema.org FAQPage JSON-LD wird als Array aufgebaut
+3. FAQ-Einträge werden aus dem serialisierten Feld `faqItems` deserialisiert; leere und fehlerhafte Einträge fallen heraus
+4. Schema.org FAQPage JSON-LD wird als Array aufgebaut — inklusive elementspezifischem `identifier`
 5. Template erhält: `faq_items`, `schema_org_data`, `accordion_id`
 6. JSON-LD wird über `{% do add_schema_org(schema_org_data) %}` in den `<head>` injiziert
 
@@ -76,7 +87,13 @@ custom/bundles/ContaoFaqStructuredBundle/
 |---|---|---|
 | `php` | ^8.3 | Mindest-PHP-Version |
 | `contao/core-bundle` | ^5.7 | Contao-Framework |
+| `doctrine/dbal` | ^3.6 \|\| ^4.0 | `MySQLPlatform`-Konstante für die `faqItems`-Blob-Spalte |
 | `mvo/contao-group-widget` | ^1.6 | Wiederholbare Feldgruppen im Backend (inputType `group`) |
+| `symfony/dependency-injection` | ^7.4 | Service-Konfiguration in `config/services.php` |
+| `symfony/http-foundation` | ^7.4 | `Request`/`Response` im Controller |
+| `symfony/http-kernel` | ^7.4 | Basisklasse `AbstractBundle` |
+
+Die Entwicklungsabhängigkeiten (PHPUnit, `contao/test-case`, ECS, PHPStan, Rector, composer-dependency-analyser) stehen unter [Entwicklung](#entwicklung).
 
 ---
 
@@ -90,7 +107,16 @@ custom/bundles/ContaoFaqStructuredBundle/
 
 **Installation:**
 
-Das Bundle liegt als lokales Paket unter `custom/bundles/ContaoFaqStructuredBundle/`. Es wird über die `repositories`-Konfiguration in der Projekt-`composer.json` eingebunden.
+Das Bundle liegt als lokales Paket unter `packages/AvhContaoFaqStructuredBundle/` und wird über ein `path`-Repository in der Projekt-`composer.json` eingebunden:
+
+```json
+"repositories": {
+    "local-packages": { "type": "path", "url": "packages/*", "options": { "symlink": true } }
+},
+"require": {
+    "avh/contao-faq-structured-bundle": "*@dev"
+}
+```
 
 ```bash
 ddev composer install
@@ -134,39 +160,88 @@ ddev composer install
 
 ---
 
-### Schema.org / SEO
+### Schema.org / Strukturierte Daten
 
 Das Bundle generiert automatisch **FAQPage JSON-LD** für jedes FAQ-Element. Die Struktur wird im `metadata`-Block des Templates über Contaos `add_schema_org()`-Funktion in den `<head>` eingefügt.
 
 #### Beispiel-Ausgabe
 
+Contao sammelt alle schema.org-Knoten einer Seite in einem gemeinsamen `@graph`. Ein FAQ-Element steuert einen `FAQPage`-Knoten bei:
+
 ```json
 {
     "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
+    "@graph": [
         {
-            "@type": "Question",
-            "name": "Was ist Contao?",
-            "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Contao ist ein Open-Source Content Management System."
-            }
+            "@type": "FAQPage",
+            "@id": "#/schema/faq-structured/42",
+            "mainEntity": [
+                {
+                    "@type": "Question",
+                    "name": "Was ist Contao?",
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": "Contao ist ein Open-Source Content Management System."
+                    }
+                }
+            ]
         }
     ]
 }
 ```
 
-#### Erlaubte HTML-Tags in Antworten (JSON-LD)
+#### Ein Knoten je Element
 
-Im JSON-LD werden Antworten mit `strip_tags()` bereinigt. Folgende Tags bleiben erhalten:
+Jedes `faq_structured`-Element schreibt einen eigenen `FAQPage`-Knoten mit einem stabilen Identifier der Form `#/schema/faq-structured/<tl_content.id>`, den Contao zu `@id` serialisiert.
 
-`<a>`, `<b>`, `<strong>`, `<i>`, `<em>`, `<br>`, `<p>`, `<ul>`, `<ol>`, `<li>`
+Dieser Identifier ist keine Kosmetik. Contao legt den Knoten unter `$jsonLd['identifier'] ?? Graph::IDENTIFIER_DEFAULT` ab, und `Spatie\SchemaOrg\Graph::set()` überschreibt einen vorhandenen Eintrag ohne jede Kollisionsprüfung. Ohne eigenen Identifier landen zwei FAQ-Elemente derselben Seite beide unter `FAQPage`/`default` — das zweite ersetzt das erste stillschweigend. Das Präfix unterscheidet sich bewusst von `contao/faq-bundle`, das `#/schema/faq/<tl_module.id>` belegt.
 
-#### Google Rich Results
+Bekannte Grenze: Das JSON-LD wird in den Response-Context des aktuellen Requests geschrieben. Wird der Fragment-Renderer auf `esi` gezwungen und löst der Reverse Proxy das ESI-Tag tatsächlich auf, rendert das Fragment in einem eigenen Request und seine strukturierten Daten gehen verloren. Der Standard-Renderer behält den Response-Context, ab Werk tritt der Fall also nicht ein.
 
-- FAQPage-Markup ermöglicht **FAQ Rich Results** in der Google-Suche (aufklappbare Fragen direkt im Suchergebnis).
-- Validierung über das [Google Rich Results Test Tool](https://search.google.com/test/rich-results).
+#### Antworttext im JSON-LD
+
+Im JSON-LD werden Fragen und Antworten mit Contaos `HtmlDecoder` in reinen Text überführt — Insert-Tags werden aufgelöst, die Input-Encodierung wird zurückgenommen, HTML-Tags werden entfernt und Whitespace wird normalisiert. Das ist exakt die Umwandlung, die `contao/faq-bundle` für seine eigenen FAQs vornimmt (`ModuleFaq::getSchemaOrgData()`).
+
+Die Frontend-Ausgabe bleibt davon unberührt und behält die vollständige Rich-Text-Formatierung.
+
+#### Strukturierte Daten und Suchergebnisse
+
+**FAQ-Rich-Results wurden abgeschafft.** Google hat die FAQ-Darstellung am 07.05.2026 aus der Google-Suche entfernt. Die Unterstützung im Rich-Results-Test und im Rich-Result-Bericht der Search Console wurde im Juni 2026 eingestellt, der Support in der Search-Console-API endet im August 2026. Die frühere Ausnahme für Behörden- und Gesundheitsseiten gilt für niemanden mehr. FAQPage-Markup erzeugt damit keine aufklappbaren Fragen mehr im Google-Suchergebnis — und dieses Bundle behauptet das auch nicht.
+
+**Das Markup bleibt trotzdem.** Google sagt ausdrücklich, dass es keinen Grund gibt, es proaktiv zu entfernen: Strukturierte Daten, die nicht ausgewertet werden, verursachen keine Probleme in der Suche. Gründe, es weiter auszugeben:
+
+- FAQPage ist unverändert gültiger Bestandteil des schema.org-Vokabulars. Abgeschafft wurde eine *Darstellungsform*, nicht der Typ.
+- Andere Konsumenten lesen es weiterhin: andere Suchmaschinen, KI-Antwortsysteme und LLM-Crawler, Site-Search, Analyse- und Content-Audit-Werkzeuge sowie eigene Verarbeitungsketten.
+- Ein Entfernen wäre ein Breaking Change für jede Installation, die das JSON-LD auswertet — ohne Gegenwert.
+
+**Was dieses Bundle zusichert:** gültiges, maschinenlesbares FAQPage-JSON-LD im `<head>` der Seite, ein Knoten je Content-Element, jeder mit eigener `@id`. Es sichert nichts über die Darstellung in irgendeiner Suchmaschine zu.
+
+**Das FAQ-Markup nicht in der Erwartung eines Sichtbarkeitseffekts auf weitere Seiten ausrollen.** Der belegte Hebel für Zitierbarkeit ist die in sich geschlossene Frage-Antwort-Struktur im HTML — unabhängig vom JSON-LD.
+
+**Validierung:** ein generischer schema.org-Validator, etwa <https://validator.schema.org/>. Der Google-Rich-Results-Test meldet FAQPage nicht mehr.
+
+---
+
+### Entwicklung
+
+Das Bundle bringt ein vollständiges Quality-Gate mit. Ein Befehl genügt:
+
+```bash
+composer install
+composer all      # rector --dry-run, ecs check --fix, phpstan, depcheck, phpunit
+```
+
+| Befehl | Werkzeug | Zweck |
+|---|---|---|
+| `composer rector` | Rector + `contao/contao-rector` | Automatisiertes Refactoring, nur Dry-Run |
+| `composer ecs` | `contao/easy-coding-standard` | Contao-/Symfony-Coding-Standard, korrigiert automatisch |
+| `composer phpstan` | PHPStan Level 6 | Statische Analyse von `src/` und `tests/` |
+| `composer depcheck` | `composer-dependency-analyser` | Ungenutzte, verdeckte und falsch platzierte Abhängigkeiten |
+| `composer tests` | PHPUnit | Unit- und Regressionstests |
+
+`tests/JsonLd/FaqPageGraphTest.php` ist der Regressionstest zum Identifier aus [Ein Knoten je Element](#ein-knoten-je-element): Er durchläuft Contaos echte `SchemaOrgRuntime`-/`JsonLdManager`-Kette und prüft, dass zwei Elemente zwei `FAQPage`-Knoten ergeben. Entfernt man den Identifier im Controller, schlägt er mit einem Knoten fehl — genau der ursprüngliche Fehler.
+
+Die CI führt alle fünf Schritte in ihrer nicht-verändernden Form auf PHP 8.3 aus, dazu die Testsuite auf PHP 8.4 (`.github/workflows/ci.yml`).
 
 ---
 
@@ -174,7 +249,8 @@ Im JSON-LD werden Antworten mit `strip_tags()` bereinigt. Folgende Tags bleiben 
 
 - **Abhängigkeit `mvo/contao-group-widget`:** Das Bundle nutzt den `inputType` `group` für wiederholbare Feldgruppen. Ohne dieses Paket funktioniert das Backend-Formular nicht.
 - **Cache:** Nach Änderungen an FAQ-Inhalten muss der Seitencache erneuert werden, damit die aktualisierten JSON-LD-Daten ausgeliefert werden.
-- **Leere Einträge:** Frage-Antwort-Paare ohne Frage oder Antwort werden automatisch herausgefiltert und erscheinen weder im Frontend noch im JSON-LD.
+- **Leere Einträge:** Frage-Antwort-Paare ohne Frage oder Antwort werden automatisch herausgefiltert und erscheinen weder im Frontend noch im JSON-LD. Fehlerhafte Daten im serialisierten Blob werden übersprungen, statt einen `TypeError` auszulösen.
+- **Feldrechte:** `faqItems` ist mit `exclude => true` deklariert und unterliegt damit Contaos Feldrechten. Nach einem Update von 1.0.0 muss das Feld den Redakteursgruppen unter *Erlaubte Felder* freigegeben werden — sonst können sie FAQ-Einträge nicht mehr bearbeiten.
 - **`.twig-root`-Datei:** Die Datei `contao/templates/twig/.twig-root` ist zwingend erforderlich, damit Contao die Template-Varianten korrekt erkennt.
 - **Erweiterbarkeit:** Eigene Template-Varianten können als Unterordner-Templates unter `contao/templates/twig/content_element/faq_structured/` hinzugefügt werden. Alternativ können die Templates im Projekt unter `templates/` überschrieben werden.
 
