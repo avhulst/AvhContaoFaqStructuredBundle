@@ -1,0 +1,28 @@
+includes:
+    - vendor/phpstan/phpstan/conf/bleedingEdge.neon
+    - vendor/phpstan/phpstan-symfony/extension.neon
+    - vendor/phpstan/phpstan-symfony/rules.neon
+    - vendor/phpstan/phpstan-phpunit/extension.neon
+    - vendor/phpstan/phpstan-phpunit/rules.neon
+
+parameters:
+    level: 6
+
+    paths:
+        - src
+        - tests
+
+    # Contao carries data on magic properties: $model->faqItems on the content model,
+    # and FragmentTemplate inherits Contao\Template's __get/__set.
+    universalObjectCratesClasses:
+        - Contao\Model
+        - Contao\Template
+
+    ignoreErrors:
+        - identifier: missingType.iterableValue
+
+        # The regression tests deliberately assemble Contao's own JSON-LD wiring
+        # (FragmentTemplate, SchemaOrgRuntime). Both constructors are @internal, and
+        # that is exactly the point: the test pins the real chain instead of a
+        # re-implementation of it. src/ stays free of internal API usage.
+        - { identifier: method.internal, path: tests/* }
